@@ -28,6 +28,7 @@ CONF_LOCATION_UUID = "location_uuid"
 CONF_LOCATION_NAME = "location_name"
 CONF_POLL_INTERVAL = "poll_interval"
 CONF_SEARCH_ADDRESS = "search_address"
+CONF_INCLUDE_OTHERS = "include_others"
 
 # Minutes between checks while a location is open.
 DEFAULT_POLL_INTERVAL = 5
@@ -45,3 +46,8 @@ NEARBY_RESULTS = 20
 CATEGORY_RVM = "RVM"
 CATEGORY_DEPOT = "DEPOT"
 SUPPORTED_CATEGORIES = (CATEGORY_RVM, CATEGORY_DEPOT)
+# Standalone self-service machines are "ACP" in NSW, "AUS_VIC_ACP" in Victoria and
+# "AUS_TAS_ACP" in Tasmania. The API also puts shops, clubs and staffed centres in
+# the machine category, under other types.
+MACHINE_TYPE_SUFFIX = "ACP"
+LOCATION_TYPE_CENTRE = "ACC"

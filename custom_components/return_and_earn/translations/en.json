@@ -5,21 +5,23 @@
         "title": "Add a return point",
         "description": "How do you want to find it?",
         "menu_options": {
-          "near_home": "Nearest to home",
+          "near_home": "Machines nearest to home",
+          "near_home_all": "All return points nearest to home",
           "address": "Nearest to an address",
           "manual_uuid": "Enter a location UUID"
         }
       },
       "address": {
         "title": "Search by address",
-        "description": "Enter a suburb, address or landmark in New South Wales, Victoria or Tasmania.",
+        "description": "Enter a suburb, address or landmark in New South Wales, Victoria or Tasmania. Only self-service machines are listed unless you tick the box.",
         "data": {
-          "search_address": "Address or suburb"
+          "search_address": "Address or suburb",
+          "include_others": "Include depots, centres, shops and venues"
         }
       },
       "pick": {
         "title": "Choose a return point",
-        "description": "The nearest return points with a live status, closest first.",
+        "description": "The nearest places with a live status, closest first.",
         "data": {
           "location_uuid": "Return point"
         }
