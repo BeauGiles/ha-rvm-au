@@ -70,6 +70,8 @@ Each return point is its own device. Add as many as you like.
 
 Depots report one **Recycling centre** stream instead of glass and plastic.
 
+The **Visit** button on the device page opens the location's official page, with its live status and directions.
+
 > [!TIP]
 > Home Assistant deletes old states after 10 days by default. The **unavailable today** sensors are kept in long-term statistics, so use those to see how reliable a location is over months.
 
@@ -166,7 +168,7 @@ Requires [HACS](https://hacs.xyz/).
 | Closed | Hourly, resuming 15 minutes before opening |
 
 > [!IMPORTANT]
-> **Public holidays:** next opening and closing times come from the regular weekly hours, so they can be wrong on public holidays. **Open now** stays off when the location reports that it is closed.
+> **Public holidays:** closures and special hours are included when the operator lists the date, such as "Closed 25/12/2026". Otherwise the regular weekly hours are used, so next opening and closing times can be wrong. **Open now** stays off when the location reports that it is closed.
 
 ## Upgrading from 1.0.0
 

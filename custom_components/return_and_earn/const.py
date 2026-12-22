@@ -9,6 +9,10 @@ DOMAIN = "return_and_earn"
 API_BASE = "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations"
 API_LOCATIONS_URL = f"{API_BASE}/AU?includeExternal=true"
 API_DETAIL_URL = f"{API_BASE}/details/{{uuid}}"
+# TOMRA's web app for each state has a page for every location
+WEB_LOCATION_URL = "https://{host}/locations/{uuid}"
+WEB_HOST_DEFAULT = "returnandearn-app.com"
+WEB_HOSTS = {"VIC": "cdsvicwest-app.com", "TAS": "recyclerewards-app.com"}
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 
 API_HEADERS = {

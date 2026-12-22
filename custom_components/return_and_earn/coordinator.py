@@ -113,6 +113,8 @@ class ReturnAndEarnCoordinator(DataUpdateCoordinator[Location]):
         raw_hours = location.attributes.get("openingHours")
         if raw_hours and location.hours is None:
             self._warn_once("opening hours", raw_hours)
+        for sentence in location.unread_dates:
+            self._warn_once("opening dates", sentence)
         for status in location.raw_statuses.values():
             if status not in API_STATUSES and status != "UNKNOWN":
                 self._warn_once("status", str(status))
