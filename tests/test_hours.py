@@ -1,11 +1,11 @@
 """Test opening hours."""
 
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 import pytest
 
-from custom_components.return_and_earn.hours import OpeningHours
+from custom_components.return_and_earn.hours import OpeningHours, parse_exceptions
 from custom_components.return_and_earn.models import location_time_zone
 
 TZ = ZoneInfo("Australia/Sydney")
@@ -50,6 +50,17 @@ def test_next_times_skip_closed_days():
     assert hours.next_change(now) == at("2026-12-21T08:00")
 
 
+def test_placeholder_for_a_closed_day():
+    hours = OpeningHours.parse("6=08:00-16:00,7=00:00-00:15,1=08:00-16:00", TZ)
+    assert not hours.is_open(at("2026-12-20T00:05"))
+    assert hours.next_opening(at("2026-12-19T17:00")) == at("2026-12-21T08:00")
+
+
+def test_en_dash_in_dates():
+    exceptions, unread = parse_exceptions("26/12/2026 9am \u2013 5pm.")
+    assert (exceptions, unread) == ({date(2026, 12, 26): [(540, 1020)]}, [])
+
+
 def test_overnight_and_split_days():
     hours = OpeningHours.parse("5=20:00-02:00,6=09:00-12:00,6=13:00-17:00", TZ)
     assert hours.is_open(at("2026-12-19T01:30"))
@@ -78,3 +89,81 @@ def test_time_zones():
     assert location_time_zone("VIC", "3000").key == "Australia/Melbourne"
     assert location_time_zone("NSW", "2170").key == "Australia/Sydney"
     assert location_time_zone("NSW", "2880").key == "Australia/Broken_Hill"
+
+
+def hours_with(text, raw=WEEK):
+    exceptions, unread = parse_exceptions(text)
+    assert unread == []
+    return OpeningHours.parse(raw, TZ, exceptions)
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Monday to Sunday 8.30am to 6pm.", {}),
+        ("Mon to Sun 7am to 9pm. Closed 25/12/2026.", {25: []}),
+        ("Mon to Sun 7am to 9pm. 25/12/2026 closed.", {25: []}),
+        ("Temporary closed 10/12/2026 to 12/12/2026.", {10: [], 11: [], 12: []}),
+        ("Closed on 25/12/2026 26/12/2026 and 28/12/2026", {25: [], 26: [], 28: []}),
+        ("Sun closed.Closed on 25/12/2026.26/12/2026 closed", {25: [], 26: []}),
+        (
+            "Closed on 25/12/2026. 26/12/2026 28/12/2026 9am to 3.30pm.",
+            {25: [], 26: [(540, 930)], 28: [(540, 930)]},
+        ),
+        (
+            "24/12/2026 and 29/12/2026 to 30/12/2026 8.30am to 12pm.",
+            {24: [(510, 720)], 29: [(510, 720)], 30: [(510, 720)]},
+        ),
+        ("31/12/2026 6pm to 1am.", {31: [(1080, 1500)]}),
+        # Listed as closed and with hours
+        ("31/12/2026 9am to 5pm. Closed on 31/12/2026.", {31: [(540, 1020)]}),
+    ],
+)
+def test_dates(text, expected):
+    assert parse_exceptions(text) == (
+        {date(2026, 12, day): periods for day, periods in expected.items()},
+        [],
+    )
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Closed 31/02/2027",
+        "Closed 27/12/2026 to 25/12/2026",
+        "Closed 25/12/2026 to 25/12/2027",
+        "25/12/2026 13pm to 14pm",
+        "Closed 25/12",
+        "Reduced hours 25/12/2026",
+    ],
+)
+def test_unread_dates_are_reported_and_ignored(sentence):
+    text = f"Closed 01/01/2027. {sentence}."
+    assert parse_exceptions(text) == ({date(2027, 1, 1): []}, [sentence])
+
+
+def test_closed_on_christmas_day():
+    hours = hours_with("Closed 25/12/2026.")
+    assert hours.next_opening(at("2026-12-24T22:00")) == at("2026-12-26T07:00")
+    assert not hours.is_open(at("2026-12-25T12:00"))
+    assert hours.next_opening(at("2026-12-25T12:00")) == at("2026-12-26T07:00")
+    assert hours.is_open(at("2026-12-26T12:00"))
+
+
+def test_long_closure_and_special_hours():
+    hours = hours_with(
+        "24/12/2026 8am to 12pm. Closed on 25/12/2026 to 10/01/2027.",
+    )
+    assert hours.next_closing(at("2026-12-24T09:00")) == at("2026-12-24T12:00")
+    assert not hours.is_open(at("2026-12-24T13:00"))
+    assert hours.next_opening(at("2026-12-24T13:00")) == at("2027-01-11T07:00")
+
+
+def test_always_open_except_christmas():
+    hours = hours_with(
+        "Closed 25/12/2026.",
+        ",".join(f"{day}=00:00-24:00" for day in range(1, 8)),
+    )
+    assert hours.next_closing(at("2026-12-10T12:00")) == at("2026-12-25T00:00")
+    assert hours.next_change(at("2026-12-25T12:00")) == at("2026-12-26T00:00")
+    assert hours.next_change(at("2026-12-26T12:00")) is None

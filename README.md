@@ -166,7 +166,7 @@ Requires [HACS](https://hacs.xyz/).
 | Closed | Hourly, resuming 15 minutes before opening |
 
 > [!IMPORTANT]
-> **Public holidays:** next opening and closing times come from the regular weekly hours, so they can be wrong on public holidays. **Open now** stays off when the location reports that it is closed.
+> **Public holidays:** closures and special hours are included when the operator lists the date, such as "Closed 25/12/2026". Otherwise the regular weekly hours are used, so next opening and closing times can be wrong. **Open now** stays off when the location reports that it is closed.
 
 ## Upgrading from 1.0.0
 

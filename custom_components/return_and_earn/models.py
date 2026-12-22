@@ -8,7 +8,7 @@ from enum import StrEnum
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from .hours import OpeningHours
+from .hours import OpeningHours, parse_exceptions
 
 
 class StreamStatus(StrEnum):
@@ -85,12 +85,16 @@ class Location:
     payout_options: list[str]
     raw_statuses: dict[str, str]
     hours: OpeningHours | None
+    unread_dates: list[str]
 
     @classmethod
     def from_detail(cls, uuid: str, payload: dict[str, Any]) -> Location:
         """Build a location from a details response."""
         attributes = payload["data"]["attributes"]
         meta = payload.get("meta") or {}
+        exceptions, unread_dates = parse_exceptions(
+            attributes.get("readableOpeningHours")
+        )
         return cls(
             uuid=uuid,
             name=attributes.get("name") or uuid,
@@ -102,7 +106,9 @@ class Location:
             hours=OpeningHours.parse(
                 attributes.get("openingHours"),
                 location_time_zone(attributes.get("state"), attributes.get("zipCode")),
+                exceptions,
             ),
+            unread_dates=unread_dates,
         )
 
     def stream_status(self, stream: str) -> StreamStatus | None:
@@ -117,8 +123,8 @@ class Location:
     def is_open(self, now: datetime) -> bool | None:
         """Return whether the location is open, or None if that is not known.
 
-        The live status wins when everything is closed, which covers public
-        holidays that the weekly hours do not include.
+        The live status wins when everything is closed, which covers
+        closures that the operator has not listed.
         """
         status = self.status
         if status is OverallStatus.CLOSED:
