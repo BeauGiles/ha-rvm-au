@@ -1,5 +1,7 @@
 """Test combining stream statuses."""
 
+from datetime import date
+
 import pytest
 
 from custom_components.return_and_earn.models import Location
@@ -40,3 +42,10 @@ def test_missing_meta(machine):
 def test_payouts_not_repeated(machine):
     options = Location.from_detail("x", machine()).payout_options
     assert options == ["PAYPAL", "DONATION", "BANK_TRANSFER", "E_VOUCHER"]
+
+
+def test_closures_in_notes(machine):
+    payload = machine(info="Entry via Hornby Road. Closed on 25/12/2026 and 01/01/2027")
+    location = Location.from_detail("x", payload)
+    assert location.hours.exceptions == {date(2026, 12, 25): [], date(2027, 1, 1): []}
+    assert location.unread_dates == []

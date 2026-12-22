@@ -16,7 +16,7 @@ _LOOKAHEAD_DAYS = 8
 
 # Dates in the operator's text, such as "Closed on 25/12/2026 to 27/12/2026" and
 # "24/12/2026 and 31/12/2026 8.30am to 12pm".
-_SENTENCE_END = re.compile(r"\.(?=\s|[a-z]|$|\d{1,2}/)", re.IGNORECASE)
+_SENTENCE_END = re.compile(r"\.+(?=\s|[a-z]|$|\d{1,2}/)", re.IGNORECASE)
 _DATE = r"\d{1,2}/\d{1,2}/\d{4}"
 _DATE_RANGE = rf"{_DATE}(?:\s*(?:to|-|\u2013)\s*{_DATE})?"
 _DATES = rf"(?P<dates>{_DATE_RANGE}(?:(?:\s*,\s*|\s+and\s+|\s+){_DATE_RANGE})*)"

@@ -70,6 +70,8 @@ Each return point is its own device. Add as many as you like.
 
 Depots report one **Recycling centre** stream instead of glass and plastic.
 
+The **Visit** button on the device page opens the location's official page, with its live status and directions.
+
 > [!TIP]
 > Home Assistant deletes old states after 10 days by default. The **unavailable today** sensors are kept in long-term statistics, so use those to see how reliable a location is over months.
 

@@ -5,7 +5,13 @@ from __future__ import annotations
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CATEGORY_DEPOT, DOMAIN
+from .const import (
+    CATEGORY_DEPOT,
+    DOMAIN,
+    WEB_HOST_DEFAULT,
+    WEB_HOSTS,
+    WEB_LOCATION_URL,
+)
 from .coordinator import ReturnAndEarnCoordinator
 
 
@@ -25,4 +31,10 @@ class ReturnAndEarnEntity(CoordinatorEntity[ReturnAndEarnCoordinator]):
             name=coordinator.config_entry.title,
             manufacturer=" / ".join(filter(None, ("TOMRA", location.organization))),
             model="Depot" if depot else "Reverse vending machine",
+            configuration_url=WEB_LOCATION_URL.format(
+                host=WEB_HOSTS.get(
+                    location.attributes.get("state") or "", WEB_HOST_DEFAULT
+                ),
+                uuid=coordinator.uuid,
+            ),
         )

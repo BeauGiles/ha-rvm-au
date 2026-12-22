@@ -224,3 +224,28 @@ async def test_migration(hass, machine, aioclient_mock, old, new):
     assert entry.options == {"poll_interval": new}
     assert "poll_interval" not in entry.data
     assert devices.async_get(stale.id) is None
+
+
+@pytest.mark.parametrize(
+    ("state", "host"),
+    [
+        ("NSW", "returnandearn-app.com"),
+        ("VIC", "cdsvicwest-app.com"),
+        ("TAS", "recyclerewards-app.com"),
+    ],
+)
+async def test_device_link(hass, entry, machine, aioclient_mock, state, host):
+    respond(aioclient_mock, machine(state=state))
+    await setup(hass, entry)
+    (device,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert device.configuration_url == f"https://{host}/locations/{UUID}"
+
+
+async def test_listed_closure(hass, entry, machine, aioclient_mock, freezer, caplog):
+    freezer.move_to("2026-12-24T22:00:00+11:00")
+    text = "Monday to Sunday 7am to 9pm. Closed 25/12/2026. Maybe 31/12/2026."
+    respond(aioclient_mock, machine("CLOSED", "CLOSED", readableOpeningHours=text))
+    await setup(hass, entry)
+    opening = hass.states.get(f"{SENSOR}_next_opening").state
+    assert opening == "2026-12-25T20:00:00+00:00"  # 7am on 26 December
+    assert "Maybe 31/12/2026" in caplog.text

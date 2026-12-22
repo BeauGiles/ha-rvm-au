@@ -3,7 +3,8 @@
 ## 1.3.0
 
 ### Added
-- Closures and special hours on particular dates, such as Christmas Day, now count towards "Open now", "Next opening" and "Next closing". They are read from the operator's own opening hours text, so a holiday that the operator has not listed with a date is still not known in advance.
+- Closures and special hours on particular dates, such as Christmas Day, now count towards "Open now", "Next opening" and "Next closing". They are read from the operator's own opening hours text and notes, so a holiday that the operator has not listed with a date is still not known in advance.
+- The device page has a **Visit** button that opens the location's page on the Return and Earn, CDS Vic West or Recycle Rewards web app.
 
 ### Fixed
 - Some places in Victoria and Tasmania looked open for 15 minutes after midnight on days they are closed.

@@ -92,8 +92,11 @@ class Location:
         """Build a location from a details response."""
         attributes = payload["data"]["attributes"]
         meta = payload.get("meta") or {}
+        # Operators list closures in the hours text or in the notes
         exceptions, unread_dates = parse_exceptions(
-            attributes.get("readableOpeningHours")
+            ". ".join(
+                attributes.get(key) or "" for key in ("readableOpeningHours", "info")
+            )
         )
         return cls(
             uuid=uuid,
