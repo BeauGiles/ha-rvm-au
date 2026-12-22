@@ -1,0 +1,25 @@
+# Changelog
+
+## 1.1.0
+
+Now called **Return and Earn AU**.
+
+### Added
+- Locations in Victoria and Tasmania, plus depots and staffed centres.
+- Next opening and next closing sensors.
+- Sensors for how long each stream has been unavailable today, and when it was last unavailable.
+- "Partly available" status, for when only some materials are accepted.
+- Coordinates, distance from home and access notes on the status sensor.
+
+### Fixed
+- "Open now" was always off after the service changed its opening hours format in December 2026.
+- Machines that were temporarily unavailable showed as "Unknown".
+- "Open now" could be up to 15 minutes late. It now changes at the scheduled time.
+- Opening hours use the location's time zone.
+- A location changed in the options kept its old ID and device.
+
+### Changed
+- **Breaking:** status values are now lowercase, such as `open` and `almost_full`. See the README for the full list.
+- Locations are checked every 5 minutes while open and hourly while closed.
+- The options now only set how often to check. To monitor a different location, add it and delete the old one.
+- Requires Home Assistant 2025.8 or later.

@@ -1,0 +1,388 @@
+{
+  "data": [
+    {
+      "id": "40a31d71-5df3-44f4-a79e-3e892a367b1b",
+      "attributes": {
+        "zipCode": "2161",
+        "address": "194 Military Rd",
+        "city": "Guildford",
+        "latitude": -33.86126,
+        "locationType": "ACC",
+        "maxItemsPerSession": null,
+        "readableOpeningHours": "Monday to Saturday 7am to 7pm. Sunday 9am to 6pm. 25/12/2026 closed.",
+        "storeReference": "G1502",
+        "clearingHouse": "EXCHANGEFORCHANGE",
+        "name": "Return and Earn Centre Guildford",
+        "openingHours": "1=07:00-19:00,2=07:00-19:00,3=07:00-19:00,4=07:00-19:00,5=07:00-19:00,6=07:00-19:00,7=09:00-18:00",
+        "state": "NSW",
+        "category": "RVM",
+        "info": null,
+        "longitude": 150.975781
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/40a31d71-5df3-44f4-a79e-3e892a367b1b"
+      },
+      "type": "location"
+    },
+    {
+      "id": "9886bb27-5d5a-3783-a629-9cd09a707810",
+      "attributes": {
+        "zipCode": "2317",
+        "address": "2 Town Centre Circuit",
+        "city": "Salamander Bay",
+        "latitude": -32.7353,
+        "locationType": "ACP",
+        "maxItemsPerSession": 500,
+        "readableOpeningHours": "Monday to Sunday 7am to 10pm.",
+        "storeReference": "G0047",
+        "clearingHouse": "EXCHANGEFORCHANGE",
+        "name": "Salamander Bay Square",
+        "openingHours": "1=07:00-22:00,2=07:00-22:00,3=07:00-22:00,4=07:00-22:00,5=07:00-22:00,6=07:00-22:00,7=07:00-22:00",
+        "state": "NSW",
+        "category": "RVM",
+        "info": null,
+        "longitude": 152.10762
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/9886bb27-5d5a-3783-a629-9cd09a707810"
+      },
+      "type": "location"
+    },
+    {
+      "id": "19b4caa2-7a91-4b99-a3e4-25d668447973",
+      "attributes": {
+        "zipCode": "2151",
+        "address": "9-11 Daking Street",
+        "city": "North Parramatta",
+        "latitude": -33.794221,
+        "locationType": "APS",
+        "maxItemsPerSession": null,
+        "readableOpeningHours": "Monday to Friday 7.30am to 5pm. Saturday 8am to 4pm. Sunday closed.",
+        "storeReference": "G7556",
+        "clearingHouse": "EXCHANGEFORCHANGE",
+        "name": "Citizen Blue North Parramatta",
+        "openingHours": "1=07:30-17:00,2=07:30-17:00,3=07:30-17:00,4=07:30-17:00,5=07:30-17:00,6=08:00-16:00",
+        "state": "NSW",
+        "category": "DEPOT",
+        "info": null,
+        "longitude": 151.001812
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/19b4caa2-7a91-4b99-a3e4-25d668447973"
+      },
+      "type": "location"
+    },
+    {
+      "id": "0c9304ad-df08-4b1b-ad8c-69ffbd47534b",
+      "attributes": {
+        "zipCode": "2137",
+        "address": "173 Concord Road",
+        "city": "North Strathfield",
+        "latitude": -33.857738,
+        "locationType": "RCP",
+        "maxItemsPerSession": null,
+        "readableOpeningHours": "Monday to Sunday 7am to 6pm.",
+        "storeReference": "G1718",
+        "clearingHouse": "EXCHANGEFORCHANGE",
+        "name": "Return and Earn Express North Strathfield",
+        "openingHours": "1=07:00-18:00,2=07:00-18:00,3=07:00-18:00,4=07:00-18:00,5=07:00-18:00,6=07:00-18:00,7=07:00-18:00",
+        "state": "NSW",
+        "category": "RVM",
+        "info": null,
+        "longitude": 151.092324
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/0c9304ad-df08-4b1b-ad8c-69ffbd47534b"
+      },
+      "type": "location"
+    },
+    {
+      "id": "fd1bcf2d-581d-4f8a-9221-b826a4d51e0f",
+      "attributes": {
+        "zipCode": "2536",
+        "address": "1/70 Cranbrook Road",
+        "city": "Batemans Bay",
+        "latitude": -35.722114,
+        "locationType": "ATS",
+        "maxItemsPerSession": null,
+        "readableOpeningHours": "Monday to Sunday 7am to 6pm. 25/12/2026 closed.",
+        "storeReference": "G7201",
+        "clearingHouse": "EXCHANGEFORCHANGE",
+        "name": "Return and Earn Batemans Bay - RVBD",
+        "openingHours": "1=07:00-18:00,2=07:00-18:00,3=07:00-18:00,4=07:00-18:00,5=07:00-18:00,6=07:00-18:00,7=07:00-18:00",
+        "state": "NSW",
+        "category": "DEPOT",
+        "info": null,
+        "longitude": 150.165886
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/fd1bcf2d-581d-4f8a-9221-b826a4d51e0f"
+      },
+      "type": "location"
+    },
+    {
+      "id": "c4250c3a-3fb3-4b14-a169-723101dc76cf",
+      "attributes": {
+        "zipCode": "2174",
+        "address": "52 Soldiers Parade",
+        "city": "Edmondson Park",
+        "latitude": -33.970988,
+        "locationType": "ACP",
+        "maxItemsPerSession": 500,
+        "readableOpeningHours": "Monday to Sunday 8am to 7pm.",
+        "storeReference": "G0416",
+        "clearingHouse": "EXCHANGEFORCHANGE",
+        "name": "Ed. Square Edmondson Park",
+        "openingHours": "1=08:00-19:00,2=08:00-19:00,3=08:00-19:00,4=08:00-19:00,5=08:00-19:00,6=08:00-19:00,7=08:00-19:00",
+        "state": "NSW",
+        "category": "RVM",
+        "info": "Level 2 car park, with vehicle entrance from Macdonald Road",
+        "longitude": 150.858723
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/c4250c3a-3fb3-4b14-a169-723101dc76cf"
+      },
+      "type": "location"
+    },
+    {
+      "id": "2b87725b-3273-38a2-96e6-8c4f2438b317",
+      "attributes": {
+        "zipCode": "2170",
+        "address": "230 Heathcote Rd",
+        "city": "Hammondville",
+        "latitude": -33.956113,
+        "locationType": "ACP",
+        "maxItemsPerSession": 500,
+        "readableOpeningHours": "Monday to Sunday 7am to 9pm.",
+        "storeReference": "G0270",
+        "clearingHouse": "EXCHANGEFORCHANGE",
+        "name": "Moorebank Sports Club",
+        "openingHours": "1=07:00-21:00,2=07:00-21:00,3=07:00-21:00,4=07:00-21:00,5=07:00-21:00,6=07:00-21:00,7=07:00-21:00",
+        "state": "NSW",
+        "category": "RVM",
+        "info": null,
+        "longitude": 150.95695
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/2b87725b-3273-38a2-96e6-8c4f2438b317"
+      },
+      "type": "location"
+    },
+    {
+      "id": "7dd0f44f-d532-48f4-8857-09ef1f7cbe0f",
+      "attributes": {
+        "zipCode": "3020",
+        "address": "80 Harvester Rd",
+        "city": "Sunshine",
+        "latitude": -37.7831245,
+        "locationType": "AUS_VIC_ACP",
+        "maxItemsPerSession": null,
+        "readableOpeningHours": "Monday to Sunday 7am to 6pm. Closed 25/12/2026.",
+        "storeReference": "G2080",
+        "clearingHouse": "VIC_RETURN",
+        "name": "Sunshine Marketplace",
+        "openingHours": "1=07:00-18:00,2=07:00-18:00,3=07:00-18:00,4=07:00-18:00,5=07:00-18:00,6=07:00-18:00,7=07:00-18:00",
+        "state": "VIC",
+        "category": "RVM",
+        "info": null,
+        "longitude": 144.8298335
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/7dd0f44f-d532-48f4-8857-09ef1f7cbe0f"
+      },
+      "type": "location"
+    },
+    {
+      "id": "23a49249-6085-4466-8709-6164627d598c",
+      "attributes": {
+        "zipCode": "3390",
+        "address": "20 McDonald Street",
+        "city": "Murtoa",
+        "latitude": -36.6172124,
+        "locationType": "AUS_VIC_SCPP",
+        "maxItemsPerSession": null,
+        "readableOpeningHours": "Monday to Saturday 8am to 7pm. Sunday 9am to 7pm. Closed on 25/12/2026.",
+        "storeReference": "G3444",
+        "clearingHouse": "VIC_RETURN",
+        "name": "Foodworks Murtoa",
+        "openingHours": "1=08:00-19:00,2=08:00-19:00,3=08:00-19:00,4=08:00-19:00,5=08:00-19:00,6=08:00-19:00,7=09:00-19:00",
+        "state": "VIC",
+        "category": "RVM",
+        "info": null,
+        "longitude": 142.470314
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/23a49249-6085-4466-8709-6164627d598c"
+      },
+      "type": "location"
+    },
+    {
+      "id": "c2451d8e-1a7a-42a7-91bc-d82f3866cc7c",
+      "attributes": {
+        "zipCode": "3215",
+        "address": "15 Hume Reserve Court",
+        "city": "Bell Park",
+        "latitude": -38.1049628,
+        "locationType": "AUS_VIC_APS",
+        "maxItemsPerSession": null,
+        "readableOpeningHours": "Monday to Friday 8am to 4pm. Saturday 7am to 3pm. Sunday Closed. Closed on 25/12/2026 26/12/2026 28/12/2026 01/01/2027. 24/12/2026 and 31/12/2026 8am to 12.30pm.",
+        "storeReference": "G3819",
+        "clearingHouse": "VIC_RETURN",
+        "name": "CDS Vic Depot North Geelong operated by Sell & Parker",
+        "openingHours": "1=08:00-16:00,2=08:00-16:00,3=08:00-16:00,4=08:00-16:00,5=08:00-16:00,6=07:00-15:00",
+        "state": "VIC",
+        "category": "DEPOT",
+        "info": null,
+        "longitude": 144.3412663
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/c2451d8e-1a7a-42a7-91bc-d82f3866cc7c"
+      },
+      "type": "location"
+    },
+    {
+      "id": "73100b6c-fcb9-48cc-881a-13193969d181",
+      "attributes": {
+        "zipCode": "3429",
+        "address": "Factory 3/ 57-59 Horne Street",
+        "city": "Sunbury",
+        "latitude": -37.5814199,
+        "locationType": "AUS_VIC_RVBC",
+        "maxItemsPerSession": null,
+        "readableOpeningHours": "Monday to Friday 8am to 6pm. Saturday and Sunday 8am to 5pm. Closed on 25/12/2026.",
+        "storeReference": "G3700",
+        "clearingHouse": "VIC_RETURN",
+        "name": "Reverse Vending Bulk Depot Sunbury",
+        "openingHours": "1=08:00-18:00,2=08:00-18:00,3=08:00-18:00,4=08:00-18:00,5=08:00-18:00,6=08:00-17:00,7=08:00-17:00",
+        "state": "VIC",
+        "category": "DEPOT",
+        "info": null,
+        "longitude": 144.7253458
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/73100b6c-fcb9-48cc-881a-13193969d181"
+      },
+      "type": "location"
+    },
+    {
+      "id": "01a15145-a384-7232-ad6f-5841acc7bc40",
+      "attributes": {
+        "zipCode": "7306",
+        "address": "2 Main St",
+        "city": "Sheffield",
+        "latitude": -41.379723,
+        "locationType": "AUS_TAS_SCPP",
+        "maxItemsPerSession": null,
+        "readableOpeningHours": "Monday to Sunday 8am to 6pm.",
+        "storeReference": "G8628",
+        "clearingHouse": "TAS_RECYCLE",
+        "name": "Sheffield Astron",
+        "openingHours": "1=08:00-18:00,2=08:00-18:00,3=08:00-18:00,4=08:00-18:00,5=08:00-18:00,6=08:00-18:00,7=08:00-18:00",
+        "state": "TAS",
+        "category": "RVM",
+        "info": "Digital Voucher is not available for this location. Site closed until further notice. Closed on 25/12/2026.",
+        "longitude": 146.317287
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/01a15145-a384-7232-ad6f-5841acc7bc40"
+      },
+      "type": "location"
+    },
+    {
+      "id": "d8eca393-a2b6-4425-b3f2-729708fc768e",
+      "attributes": {
+        "zipCode": "7250",
+        "address": "14-16 Dowling Street",
+        "city": "Launceston",
+        "latitude": -41.4314033269442,
+        "locationType": "AUS_TAS_ACP",
+        "maxItemsPerSession": null,
+        "readableOpeningHours": "Monday to Saturday 7am to 9pm. Sunday and Public Holiday 8am to 9pm.",
+        "storeReference": "G8412",
+        "clearingHouse": "TAS_RECYCLE",
+        "name": "Elphin Sports Centre",
+        "openingHours": "1=07:00-21:00,2=07:00-21:00,3=07:00-21:00,4=07:00-21:00,5=07:00-21:00,6=07:00-21:00,7=08:00-21:00",
+        "state": "TAS",
+        "category": "RVM",
+        "info": "Closed on 25/12/2026.",
+        "longitude": 147.151986306258
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/d8eca393-a2b6-4425-b3f2-729708fc768e"
+      },
+      "type": "location"
+    },
+    {
+      "id": "1153a0b1-ac4a-4997-86d2-ef28fd308604",
+      "attributes": {
+        "zipCode": "7250",
+        "address": "10 Swanston Drive",
+        "city": "Waverley",
+        "latitude": -41.436332635175,
+        "locationType": "AUS_TAS_APS",
+        "maxItemsPerSession": null,
+        "readableOpeningHours": "Monday to Saturday 9am to 4:30pm. Sunday Closed. Closed during lunch 12.30pm to 1pm. Closed on Public Holidays.",
+        "storeReference": "G8900",
+        "clearingHouse": "TAS_RECYCLE",
+        "name": "Recycle Rewards Depot Launceston",
+        "openingHours": "1=09:00-16:30,2=09:00-16:30,3=09:00-16:30,4=09:00-16:30,5=09:00-16:30,6=09:00-16:30",
+        "state": "TAS",
+        "category": "DEPOT",
+        "info": "Closed for lunch 12:30pm till 1pm. Closed on 25/12/2026 28/12/2026 and 01/01/2027.",
+        "longitude": 147.178640516923
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/1153a0b1-ac4a-4997-86d2-ef28fd308604"
+      },
+      "type": "location"
+    },
+    {
+      "id": "ext-Mjk5OA",
+      "attributes": {
+        "zipCode": "2622",
+        "address": "145 Wallace Street",
+        "city": "Braidwood",
+        "latitude": -35.4431,
+        "locationType": "MCP",
+        "maxItemsPerSession": null,
+        "readableOpeningHours": "Monday to Sunday 11am to 5pm",
+        "storeReference": null,
+        "clearingHouse": "EXTERNAL",
+        "name": "The Royal Mail Hotel Braidwood",
+        "openingHours": null,
+        "state": "NSW",
+        "category": "OTC",
+        "info": null,
+        "longitude": 149.80028
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/ext-Mjk5OA"
+      },
+      "type": "location"
+    },
+    {
+      "id": "ext-RzgwMDU",
+      "attributes": {
+        "zipCode": "2022",
+        "address": "Bondi Junction Train Station",
+        "city": "Bondi Junction",
+        "latitude": -33.891104,
+        "locationType": "DCP",
+        "maxItemsPerSession": null,
+        "readableOpeningHours": "During transport NSW operating hours",
+        "storeReference": null,
+        "clearingHouse": "EXTERNAL",
+        "name": "Bondi Junction_2",
+        "openingHours": null,
+        "state": "NSW",
+        "category": "DONATION_STATION",
+        "info": null,
+        "longitude": 151.24794
+      },
+      "links": {
+        "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/ext-RzgwMDU"
+      },
+      "type": "location"
+    }
+  ]
+}

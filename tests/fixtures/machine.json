@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "organization": {
+      "name": "Coles"
+    },
+    "payoutOptions": [
+      "PAYPAL",
+      "DONATION",
+      "BANK_TRANSFER",
+      "E_VOUCHER",
+      "DONATION"
+    ],
+    "status": {
+      "glass": "CLOSED",
+      "plasticAndCans": "CLOSED"
+    }
+  },
+  "data": {
+    "id": "2b87725b-3273-38a2-96e6-8c4f2438b317",
+    "attributes": {
+      "zipCode": "2170",
+      "address": "230 Heathcote Rd",
+      "city": "Hammondville",
+      "latitude": -33.956113,
+      "locationType": "ACP",
+      "maxItemsPerSession": 500,
+      "readableOpeningHours": "Monday to Sunday 7am to 9pm.",
+      "storeReference": "G0270",
+      "clearingHouse": "EXCHANGEFORCHANGE",
+      "name": "Moorebank Sports Club",
+      "openingHours": "1=07:00-21:00,2=07:00-21:00,3=07:00-21:00,4=07:00-21:00,5=07:00-21:00,6=07:00-21:00,7=07:00-21:00",
+      "state": "NSW",
+      "category": "RVM",
+      "info": null,
+      "longitude": 150.95695
+    },
+    "links": {
+      "self": "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/2b87725b-3273-38a2-96e6-8c4f2438b317"
+    },
+    "type": "location"
+  }
+}
