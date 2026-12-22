@@ -13,6 +13,8 @@ from .const import (
     API_HEADERS,
     API_LOCATIONS_URL,
     CATEGORY_DEPOT,
+    LOCATION_TYPE_CENTRE,
+    MACHINE_TYPE_SUFFIX,
     NEARBY_RESULTS,
     NOMINATIM_HEADERS,
     NOMINATIM_URL,
@@ -100,18 +102,33 @@ def distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 6371.0 * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
+def other_kind(attributes: dict[str, Any]) -> str | None:
+    """Return what a place is if it is not a standalone machine."""
+    if attributes.get("category") == CATEGORY_DEPOT:
+        return "depot"
+    location_type = attributes.get("locationType") or ""
+    if location_type.endswith(MACHINE_TYPE_SUFFIX):
+        return None
+    if location_type == LOCATION_TYPE_CENTRE:
+        return "centre"
+    return "shop or venue"
+
+
 def nearest_choices(
     locations: list[dict[str, Any]],
     latitude: float,
     longitude: float,
     exclude: set[str | None],
+    include_others: bool = False,
 ) -> dict[str, str]:
-    """Return {uuid: label} for the locations nearest to a point."""
+    """Return {uuid: label} for the nearest machines, and other places if asked."""
     scored = []
     for location in locations:
         attributes = location["attributes"]
         lat, lon = attributes.get("latitude"), attributes.get("longitude")
         if lat is None or lon is None or location["id"] in exclude:
+            continue
+        if other_kind(attributes) and not include_others:
             continue
         distance = distance_km(latitude, longitude, lat, lon)
         scored.append((distance, location["id"], attributes))
@@ -123,8 +140,7 @@ def nearest_choices(
             part for part in (attributes.get("city"), attributes.get("state")) if part
         )
         parts = [attributes.get("name") or uuid, attributes.get("address"), place]
-        if attributes.get("category") == CATEGORY_DEPOT:
-            parts.append("depot")
+        parts.append(other_kind(attributes))
         label = ", ".join(part for part in parts if part)
         choices[uuid] = f"{label} ({distance:.1f} km)"
     return choices

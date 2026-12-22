@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+### Changed
+- Searches show only standalone self-service machines by default. To include depots, centres, shops and venues, choose **All return points nearest to home**, or tick the box when searching by address. Places you already added are not affected.
+
+If the setup screen has blank or odd labels after updating, reload the page in your browser.
+
 ## 1.1.0
 
 Now called **Return and Earn AU**.

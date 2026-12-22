@@ -38,7 +38,7 @@ On Home Assistant 2026.10 or older, restart between the two steps. If a button d
 | Tasmania | ✅ | Recycle Rewards |
 | Queensland, South Australia, Western Australia, ACT, Northern Territory | ❌ | No locations in TOMRA's service |
 
-Machines, depots and staffed centres are included. Over-the-counter and donation points are not, because they don't report a live status.
+Searches show standalone self-service machines by default, and can include depots, centres, shops and venues. Over-the-counter and donation points are not available, because they don't report a live status.
 
 > [!NOTE]
 > If TOMRA adds locations in another state, they will appear in the search without an update.
@@ -147,9 +147,13 @@ Requires [HACS](https://hacs.xyz/).
 
 ### Choosing a return point
 
-- **Nearest to home:** the 20 closest to your Home Assistant home location.
-- **Nearest to an address:** the 20 closest to a suburb, address or landmark.
+- **Machines nearest to home:** the 20 closest to your Home Assistant home location.
+- **All return points nearest to home:** the same, with depots, centres, shops and venues included.
+- **Nearest to an address:** the 20 closest machines to a suburb, address or landmark. Tick the box to include the other places.
 - **Enter a location UUID:** for a specific location. The UUID is at the end of its page address in the [Return and Earn web app](https://returnandearn-app.com/locations).
+
+> [!TIP]
+> **Blank or odd labels after an update?** Your browser still has the old text. Reload the page.
 
 > [!NOTE]
 > **Privacy:** an address you search for is sent to [OpenStreetMap's Nominatim](https://nominatim.org/) to find its coordinates. Your home location is not sent anywhere: distances are worked out in Home Assistant.

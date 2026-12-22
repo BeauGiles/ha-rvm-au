@@ -16,6 +16,7 @@ from homeassistant.config_entries import (
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
+    BooleanSelector,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -34,6 +35,7 @@ from .api import (
     nearest_choices,
 )
 from .const import (
+    CONF_INCLUDE_OTHERS,
     CONF_LOCATION_NAME,
     CONF_LOCATION_UUID,
     CONF_POLL_INTERVAL,
@@ -58,16 +60,26 @@ class ReturnAndEarnConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Choose how to find a location."""
         return self.async_show_menu(
-            step_id="user", menu_options=["near_home", "address", "manual_uuid"]
+            step_id="user",
+            menu_options=["near_home", "near_home_all", "address", "manual_uuid"],
         )
 
     async def async_step_near_home(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """List the locations nearest to home."""
+        """List the machines nearest to home."""
+        return await self._pick_near_home(include_others=False)
+
+    async def async_step_near_home_all(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """List the machines and other places nearest to home."""
+        return await self._pick_near_home(include_others=True)
+
+    async def _pick_near_home(self, include_others: bool) -> ConfigFlowResult:
         home = self.hass.config
         try:
-            await self._find_near(home.latitude, home.longitude)
+            await self._find_near(home.latitude, home.longitude, include_others)
         except ReturnAndEarnError:
             return self.async_abort(reason="cannot_connect")
         return await self.async_step_pick()
@@ -84,13 +96,18 @@ class ReturnAndEarnConfigFlow(ConfigFlow, domain=DOMAIN):
                     session, user_input[CONF_SEARCH_ADDRESS]
                 )
                 if coordinates:
-                    await self._find_near(*coordinates)
+                    await self._find_near(*coordinates, user_input[CONF_INCLUDE_OTHERS])
                     return await self.async_step_pick()
                 errors[CONF_SEARCH_ADDRESS] = "address_not_found"
             except ReturnAndEarnError:
                 errors["base"] = "cannot_connect"
 
-        schema = vol.Schema({vol.Required(CONF_SEARCH_ADDRESS): str})
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_SEARCH_ADDRESS): str,
+                vol.Required(CONF_INCLUDE_OTHERS, default=False): BooleanSelector(),
+            }
+        )
         return self.async_show_form(
             step_id="address",
             data_schema=self.add_suggested_values_to_schema(schema, user_input),
@@ -144,13 +161,17 @@ class ReturnAndEarnConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def _find_near(self, latitude: float, longitude: float) -> None:
+    async def _find_near(
+        self, latitude: float, longitude: float, include_others: bool
+    ) -> None:
         locations = await fetch_locations(async_get_clientsession(self.hass))
         configured = {
             entry.data.get(CONF_LOCATION_UUID)
             for entry in self._async_current_entries(include_ignore=False)
         }
-        self._choices = nearest_choices(locations, latitude, longitude, configured)
+        self._choices = nearest_choices(
+            locations, latitude, longitude, configured, include_others
+        )
 
     async def _create(
         self, uuid: str, errors: dict[str, str]

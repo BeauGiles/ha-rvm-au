@@ -51,6 +51,45 @@ async def test_near_home(hass, aioclient_mock, locations, machine):
     assert result["options"] == {"poll_interval": 5}
 
 
+def is_other(option):
+    kinds = (", depot (", ", centre (", ", shop or venue (")
+    return any(kind in option["label"] for kind in kinds)
+
+
+async def test_others_places_are_opt_in(hass, aioclient_mock, locations):
+    aioclient_mock.get(API_LOCATIONS_URL, json=locations)
+    machines = options_of(await choose(hass, "near_home"))
+    assert machines
+    assert not any(is_other(option) for option in machines)
+    types = {
+        location["id"]: location["attributes"]["locationType"]
+        for location in locations["data"]
+    }
+    assert {types[option["value"]] for option in machines} == {
+        "ACP",
+        "AUS_VIC_ACP",
+        "AUS_TAS_ACP",
+    }
+
+    everything = options_of(await choose(hass, "near_home_all"))
+    others = [option for option in everything if is_other(option)]
+    assert any("depot" in option["label"] for option in others)
+    assert any("shop or venue" in option["label"] for option in others)
+    assert any("Centre Guildford" in option["label"] for option in others)
+    assert len(everything) == len(machines) + len(others)
+
+
+@pytest.mark.parametrize("include", [False, True])
+async def test_address_can_include_others(hass, aioclient_mock, locations, include):
+    aioclient_mock.get(API_LOCATIONS_URL, json=locations)
+    aioclient_mock.get(NOMINATIM_URL, json=[{"lat": "-33.8", "lon": "151.0"}])
+    result = await choose(hass, "address")
+    result = await submit(
+        hass, result, search_address="Parramatta", include_others=include
+    )
+    assert any(is_other(option) for option in options_of(result)) is include
+
+
 async def test_configured_locations_are_not_offered(
     hass, entry, aioclient_mock, locations
 ):
