@@ -1,47 +1,192 @@
-# ha-rvm-nsw
-Home Assistant integration for monitoring NSW Return and Earn RVM locations — shows live status, fill levels, and opening hours for self-service bottle return machines near you.
+<p align="center">
+  <img src="custom_components/return_and_earn/brand/icon.png" alt="" width="120">
+</p>
 
-# Return and Earn
+<h1 align="center">Return and Earn AU</h1>
 
-Monitors NSW Return and Earn RVM locations with live status from the TOMRA API.
+<p align="center">Know whether your local container return point is open, almost full or out of action before you load the car.</p>
 
-## Installation
+<p align="center">
+  <a href="https://github.com/BeauGiles/ha-rvm-au/releases/latest"><img src="https://img.shields.io/github/v/release/BeauGiles/ha-rvm-au?label=release&color=2ea44f" alt="Latest release"></a>
+  <a href="https://github.com/BeauGiles/ha-rvm-au/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/BeauGiles/ha-rvm-au/validate.yml?branch=main&label=checks" alt="Checks"></a>
+  <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS custom repository"></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/Home%20Assistant-2025.8%2B-41BDF5.svg" alt="Home Assistant 2025.8 or newer"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey.svg" alt="MIT license"></a>
+</p>
 
-### Via HACS (recommended)
-1. Open HACS in Home Assistant
-2. Go to **Integrations**
-3. Search for **Return and Earn**
-4. Click **Download**
-5. Restart Home Assistant
+## Quick install
 
-### Manual
-Copy the `return_and_earn` folder into `config/custom_components/`, then restart Home Assistant.
+**1. Add the repository and install it**
 
-## Setup
+[![Open your Home Assistant instance and open this repository in the Marketplace (HACS on 2026.10 or older).](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=BeauGiles&repository=ha-rvm-au&category=integration)
 
-Go to **Settings → Devices & Services → Add Integration** and search for **Return and Earn**.
+**2. Add your first return point**
 
-When adding a location, choose how to find it:
-- **Nearest to home** — shows the 20 closest RVM locations to your HA home address
-- **Nearest to an address** — enter any NSW suburb or address to find nearby locations
-- **Enter UUID manually** — paste a location UUID directly from the TOMRA API
+[![Open your Home Assistant instance and start setting up this integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=return_and_earn)
 
-Each location is added as a separate device. Add as many as you like.
+On Home Assistant 2026.10 or older, restart between the two steps. If a button doesn't work, see [Install step by step](#install-step-by-step).
+
+> [!WARNING]
+> **Unofficial.** This is a community project. It is **not made, endorsed or supported by TOMRA, Return and Earn, CDS Vic or Recycle Rewards**. It uses the same service as the Return and Earn app, which can change or stop working without notice.
+
+## Where it works
+
+| State or territory | Covered | Scheme |
+| --- | :---: | --- |
+| New South Wales | ✅ | Return and Earn |
+| Victoria | ✅ | CDS Vic, locations run by TOMRA |
+| Tasmania | ✅ | Recycle Rewards |
+| Queensland, South Australia, Western Australia, ACT, Northern Territory | ❌ | No locations in TOMRA's service |
+
+Machines, depots and staffed centres are included. Over-the-counter and donation points are not, because they don't report a live status.
+
+> [!NOTE]
+> If TOMRA adds locations in another state, they will appear in the search without an update.
+
+## What the statuses mean
+
+| Status | Meaning |
+| --- | --- |
+| 🟢 **Open** | Taking containers |
+| 🟡 **Almost full** | Still taking containers, but may fill up soon |
+| 🟠 **Partly available** | Some materials are accepted and others are not (overall status only) |
+| 🔴 **Temporarily unavailable** | Not taking containers for now, even though the location may be open |
+| 🔴 **Full** | Not taking containers until it is emptied |
+| ⚫ **Closed** | Outside opening hours, or closed for the day |
 
 ## Entities
 
-Each device exposes four entities:
+Each return point is its own device. Add as many as you like.
 
-| Entity | Type | Values |
-|--------|------|--------|
-| Status | Sensor | Open / Almost Full / Full / Closed |
-| Glass Status | Sensor | OPEN / SEMI_FULL / FULL / CLOSED |
-| Plastic & Cans Status | Sensor | OPEN / SEMI_FULL / FULL / CLOSED |
-| Open Now | Binary Sensor | on/off |
+| Entity | What it shows |
+| --- | --- |
+| **Status** | The overall status. Its attributes include the address, access notes, opening hours, distance from home, item limit, payout options and coordinates |
+| **Glass** | Status of the glass stream |
+| **Plastic & cans** | Status of the plastic and cans stream |
+| **Open now** | Whether the location is open. Changes at the scheduled opening and closing times |
+| **Next opening**, **Next closing** | The next scheduled times |
+| **Glass / Plastic & cans unavailable today** | Minutes that stream has been full or temporarily unavailable today |
+| **Glass / Plastic & cans last unavailable** | When that stream was last seen full or temporarily unavailable |
 
-## Notes
+Depots report one **Recycling centre** stream instead of glass and plastic.
 
-- No API key required
-- Only self-service automated machines (RVMs) are shown — staffed depots and collection centres are excluded
-- Default poll interval: 15 minutes (configurable 1–1440 min)
-- Data sourced from the TOMRA API used by the official Return and Earn app
+> [!TIP]
+> Home Assistant deletes old states after 10 days by default. The **unavailable today** sensors are kept in long-term statistics, so use those to see how reliable a location is over months.
+
+## Examples
+
+Replace `my_location` with your own location. Entity IDs are listed on the device's page.
+
+<details>
+<summary><b>Notify me when plastic and cans can be returned again</b></summary>
+
+```yaml
+alias: Bottle return is available again
+triggers:
+  - trigger: state
+    entity_id: sensor.my_location_plastic_cans
+    from:
+      - temporarily_unavailable
+      - full
+    to:
+      - open
+      - almost_full
+actions:
+  - action: notify.notify
+    data:
+      message: You can return plastic and cans again.
+```
+
+</details>
+
+<details>
+<summary><b>Show return points on a map</b></summary>
+
+```yaml
+type: map
+entities:
+  - entity: sensor.my_location_status
+```
+
+</details>
+
+## Install step by step
+
+### Requirements
+
+- Home Assistant 2025.8 or newer
+- No account or API key
+
+### Home Assistant 2026.11 or newer (Marketplace)
+
+1. Go to **Settings → Marketplace**.
+2. In the upper-right corner, select **Add from link**.
+3. Enter `BeauGiles/ha-rvm-au` and select **Add**. If you're asked for a **Type**, choose **Integration**.
+4. Open **Return and Earn AU** and select **Install**.
+5. If setup doesn't start, go to **Settings → Devices & services → Add integration → Return and Earn AU**.
+
+### Home Assistant 2026.10 or older (HACS)
+
+Requires [HACS](https://hacs.xyz/).
+
+1. In HACS, open **⋮ → Custom repositories**.
+2. Add `https://github.com/BeauGiles/ha-rvm-au` with type **Integration**.
+3. Find **Return and Earn AU** and select **Download**.
+4. Restart Home Assistant.
+5. Go to **Settings → Devices & services → Add integration → Return and Earn AU**.
+
+<details>
+<summary><b>Manual install</b></summary>
+
+1. Download the source code of the [latest release](https://github.com/BeauGiles/ha-rvm-au/releases/latest) and unzip it.
+2. Copy `custom_components/return_and_earn` into `config/custom_components/`.
+3. Restart Home Assistant.
+4. Go to **Settings → Devices & services → Add integration → Return and Earn AU**.
+
+</details>
+
+### Choosing a return point
+
+- **Nearest to home:** the 20 closest to your Home Assistant home location.
+- **Nearest to an address:** the 20 closest to a suburb, address or landmark.
+- **Enter a location UUID:** for a specific location. The UUID is at the end of its page address in the [Return and Earn web app](https://returnandearn-app.com/locations).
+
+> [!NOTE]
+> **Privacy:** an address you search for is sent to [OpenStreetMap's Nominatim](https://nominatim.org/) to find its coordinates. Your home location is not sent anywhere: distances are worked out in Home Assistant.
+
+## How often it updates
+
+| When | Checks |
+| --- | --- |
+| Open | Every 5 minutes. Change this under **Configure** |
+| Closed | Hourly, resuming 15 minutes before opening |
+
+> [!IMPORTANT]
+> **Public holidays:** next opening and closing times come from the regular weekly hours, so they can be wrong on public holidays. **Open now** stays off when the location reports that it is closed.
+
+## Upgrading from 1.0.0
+
+Your devices, entity IDs and history are kept.
+
+> [!CAUTION]
+> **Status values have changed.** Update any automations, templates or cards that compare them.
+
+| 1.0.0 | 1.1.0 |
+| --- | --- |
+| `OPEN`, `Open` | `open` |
+| `SEMI_FULL` | `almost_full` |
+| `Almost Full` | `almost_full`, or `partly_available` if one stream is full |
+| `CLOSED_FOR_SERVICE` | `temporarily_unavailable` |
+| `Unknown` | Usually `temporarily_unavailable` or `partly_available` |
+| `FULL`, `Full` | `full` |
+| `CLOSED` | `closed` |
+| `Closed` | `closed`, or `partly_available` / `temporarily_unavailable` if only one stream is closed |
+
+- Locations on the old default of 15 minutes move to 5 minutes.
+- The options now only set how often to check. To monitor a different location, add it and delete the old one.
+
+See the [changelog](CHANGELOG.md) for everything that changed.
+
+## Help
+
+Found a problem, or a status that looks wrong? [Open an issue](https://github.com/BeauGiles/ha-rvm-au/issues) with the name of the location and what you expected to see.

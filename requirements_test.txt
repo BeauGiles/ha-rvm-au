@@ -1,0 +1,6 @@
+pytest-homeassistant-custom-component==0.13.375
+pytest-xdist
+ruff
+# Home Assistant 2026.10 pins these, but they are not installed with it
+bleak==3.0.2
+habluetooth==7.1.2

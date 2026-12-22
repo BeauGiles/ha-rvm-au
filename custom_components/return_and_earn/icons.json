@@ -1,0 +1,90 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "open_now": {
+        "default": "mdi:door-closed",
+        "state": {
+          "on": "mdi:door-open"
+        }
+      }
+    },
+    "sensor": {
+      "status": {
+        "default": "mdi:recycle",
+        "state": {
+          "almost_full": "mdi:delete-clock",
+          "partly_available": "mdi:recycle-variant",
+          "full": "mdi:delete-alert",
+          "temporarily_unavailable": "mdi:wrench-clock",
+          "closed": "mdi:door-closed"
+        }
+      },
+      "next_opening": {
+        "default": "mdi:door-open"
+      },
+      "next_closing": {
+        "default": "mdi:door-closed"
+      },
+      "glass_status": {
+        "default": "mdi:bottle-wine",
+        "state": {
+          "almost_full": "mdi:delete-clock",
+          "full": "mdi:delete-alert",
+          "temporarily_unavailable": "mdi:wrench-clock",
+          "closed": "mdi:door-closed"
+        }
+      },
+      "glass_unavailable_today": {
+        "default": "mdi:timer-alert-outline"
+      },
+      "glass_last_unavailable": {
+        "default": "mdi:clock-alert-outline"
+      },
+      "plastic_cans_status": {
+        "default": "mdi:bottle-soda-classic",
+        "state": {
+          "almost_full": "mdi:delete-clock",
+          "full": "mdi:delete-alert",
+          "temporarily_unavailable": "mdi:wrench-clock",
+          "closed": "mdi:door-closed"
+        }
+      },
+      "plastic_cans_unavailable_today": {
+        "default": "mdi:timer-alert-outline"
+      },
+      "plastic_cans_last_unavailable": {
+        "default": "mdi:clock-alert-outline"
+      },
+      "centre_status": {
+        "default": "mdi:recycle",
+        "state": {
+          "almost_full": "mdi:delete-clock",
+          "full": "mdi:delete-alert",
+          "temporarily_unavailable": "mdi:wrench-clock",
+          "closed": "mdi:door-closed"
+        }
+      },
+      "centre_unavailable_today": {
+        "default": "mdi:timer-alert-outline"
+      },
+      "centre_last_unavailable": {
+        "default": "mdi:clock-alert-outline"
+      },
+      "pet_status": {
+        "default": "mdi:bottle-soda",
+        "state": {
+          "almost_full": "mdi:delete-clock",
+          "full": "mdi:delete-alert",
+          "temporarily_unavailable": "mdi:wrench-clock",
+          "closed": "mdi:door-closed"
+        }
+      },
+      "pet_unavailable_today": {
+        "default": "mdi:timer-alert-outline"
+      },
+      "pet_last_unavailable": {
+        "default": "mdi:clock-alert-outline"
+      }
+    }
+  }
+}

@@ -1,455 +1,211 @@
-"""Config flow for Return and Earn."""
+"""Config flow for Return and Earn AU."""
+
 from __future__ import annotations
+
+from typing import Any
+from uuid import UUID
 
 import voluptuous as vol
 
-from homeassistant import config_entries
-from homeassistant.core import callback, HomeAssistant
-from homeassistant.data_entry_flow import FlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlowWithReload,
+)
+from homeassistant.core import callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 
 from .api import (
-    build_choices,
-    ensure_uuid_in_choices,
-    fetch_all_locations,
-    fetch_location_detail,
+    LocationNotFoundError,
+    ReturnAndEarnError,
+    fetch_location,
+    fetch_locations,
     geocode_address,
-    locations_sorted_alphabetically,
-    locations_sorted_by_distance,
-    name_from_location_list,
+    nearest_choices,
 )
 from .const import (
     CONF_LOCATION_NAME,
     CONF_LOCATION_UUID,
     CONF_POLL_INTERVAL,
     CONF_SEARCH_ADDRESS,
-    CONF_SEARCH_METHOD,
     DEFAULT_POLL_INTERVAL,
     DOMAIN,
-    NEARBY_RESULTS,
-    SEARCH_METHOD_ADDRESS,
-    SEARCH_METHOD_HOME,
-    SEARCH_METHOD_UUID,
 )
 
 
-# ---------------------------------------------------------------------------
-# Shared helpers
-# ---------------------------------------------------------------------------
-
-def _get_home_coords(hass: HomeAssistant) -> tuple[float, float] | None:
-    home = hass.states.get("zone.home")
-    if home:
-        lat = home.attributes.get("latitude")
-        lon = home.attributes.get("longitude")
-        if lat is not None and lon is not None:
-            return float(lat), float(lon)
-    if hass.config.latitude and hass.config.longitude:
-        return hass.config.latitude, hass.config.longitude
-    return None
-
-
-def _search_method_schema() -> vol.Schema:
-    return vol.Schema(
-        {
-            vol.Required(CONF_SEARCH_METHOD, default=SEARCH_METHOD_HOME): vol.In(
-                {
-                    SEARCH_METHOD_HOME: "Nearest to home",
-                    SEARCH_METHOD_ADDRESS: "Nearest to an address",
-                    SEARCH_METHOD_UUID: "Enter location UUID manually",
-                }
-            )
-        }
-    )
-
-
-def _poll_interval_schema(default: int = DEFAULT_POLL_INTERVAL) -> vol.Schema:
-    return vol.Schema(
-        {
-            vol.Required(CONF_POLL_INTERVAL, default=default): vol.All(
-                vol.Coerce(int), vol.Range(min=1, max=1440)
-            )
-        }
-    )
-
-
-def _picker_schema(choices: dict[str, str], default: str = vol.UNDEFINED) -> vol.Schema:
-    return vol.Schema(
-        {vol.Required(CONF_LOCATION_UUID, default=default): vol.In(choices)}
-    )
-
-
-def _uuid_schema(default: str = "") -> vol.Schema:
-    return vol.Schema({vol.Required(CONF_LOCATION_UUID, default=default): str})
-
-
-def _address_schema(default: str = "") -> vol.Schema:
-    return vol.Schema({vol.Required(CONF_SEARCH_ADDRESS, default=default): str})
-
-
-# ---------------------------------------------------------------------------
-# Config flow
-# ---------------------------------------------------------------------------
-
-class ReturnAndEarnConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """
-    Step 1 — choose search method (home / address / UUID)
-    Step 2a — near_home:    show picker of 20 nearest to HA home
-    Step 2b — near_address: address input → geocode → show picker
-    Step 2c — manual_uuid:  UUID text input → validate → skip picker
-    Step 3  — poll interval (all paths)
-    """
+class ReturnAndEarnConfigFlow(ConfigFlow, domain=DOMAIN):
+    """Find a location near home, near an address, or by UUID."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     def __init__(self) -> None:
-        self._locations: list[dict] = []
-        self._search_method: str = SEARCH_METHOD_HOME
+        """Initialise the flow."""
         self._choices: dict[str, str] = {}
-        self._selected_uuid: str = ""
-        self._selected_name: str = ""
 
-    # ------------------------------------------------------------------
-    # Step 1 — search method
-    # ------------------------------------------------------------------
-
-    async def async_step_user(self, user_input: dict | None = None) -> FlowResult:
-        if user_input is not None:
-            self._search_method = user_input[CONF_SEARCH_METHOD]
-
-            if self._search_method == SEARCH_METHOD_HOME:
-                return await self.async_step_pick_near_home()
-            elif self._search_method == SEARCH_METHOD_ADDRESS:
-                return await self.async_step_address()
-            else:
-                return await self.async_step_manual_uuid()
-
-        return self.async_show_form(
-            step_id="user",
-            data_schema=_search_method_schema(),
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose how to find a location."""
+        return self.async_show_menu(
+            step_id="user", menu_options=["near_home", "address", "manual_uuid"]
         )
 
-    # ------------------------------------------------------------------
-    # Step 2a — near home
-    # ------------------------------------------------------------------
+    async def async_step_near_home(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """List the locations nearest to home."""
+        home = self.hass.config
+        try:
+            await self._find_near(home.latitude, home.longitude)
+        except ReturnAndEarnError:
+            return self.async_abort(reason="cannot_connect")
+        return await self.async_step_pick()
 
-    async def async_step_pick_near_home(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_address(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """List the locations nearest to an address."""
         errors: dict[str, str] = {}
-
-        if not self._choices:
+        if user_input is not None:
+            session = async_get_clientsession(self.hass)
             try:
-                self._locations = await fetch_all_locations()
-            except Exception:
-                return self.async_show_form(
-                    step_id="pick_near_home",
-                    data_schema=vol.Schema({}),
-                    errors={"base": "cannot_connect"},
+                coordinates = await geocode_address(
+                    session, user_input[CONF_SEARCH_ADDRESS]
                 )
+                if coordinates:
+                    await self._find_near(*coordinates)
+                    return await self.async_step_pick()
+                errors[CONF_SEARCH_ADDRESS] = "address_not_found"
+            except ReturnAndEarnError:
+                errors["base"] = "cannot_connect"
 
-            coords = _get_home_coords(self.hass)
-            if coords:
-                nearby = locations_sorted_by_distance(self._locations, coords[0], coords[1], NEARBY_RESULTS)
-                self._choices = build_choices(nearby, coords[0], coords[1])
-            else:
-                # No home coords — fall back to alphabetical full list
-                self._choices = build_choices(locations_sorted_alphabetically(self._locations))
-
-        if user_input is not None:
-            uuid = user_input.get(CONF_LOCATION_UUID, "")
-            if uuid:
-                self._selected_uuid = uuid
-                self._selected_name = name_from_location_list(self._locations, uuid)
-                return await self.async_step_poll_interval()
-            errors[CONF_LOCATION_UUID] = "invalid_selection"
-
-        return self.async_show_form(
-            step_id="pick_near_home",
-            data_schema=_picker_schema(self._choices),
-            errors=errors,
-        )
-
-    # ------------------------------------------------------------------
-    # Step 2b — near address
-    # ------------------------------------------------------------------
-
-    async def async_step_address(self, user_input: dict | None = None) -> FlowResult:
-        errors: dict[str, str] = {}
-
-        if user_input is not None:
-            address = user_input.get(CONF_SEARCH_ADDRESS, "").strip()
-            if not address:
-                errors[CONF_SEARCH_ADDRESS] = "empty_address"
-            else:
-                # Fetch location list if we don't have it yet
-                if not self._locations:
-                    try:
-                        self._locations = await fetch_all_locations()
-                    except Exception:
-                        return self.async_show_form(
-                            step_id="address",
-                            data_schema=_address_schema(address),
-                            errors={"base": "cannot_connect"},
-                        )
-
-                coords = await geocode_address(address)
-                if coords:
-                    nearby = locations_sorted_by_distance(self._locations, coords[0], coords[1], NEARBY_RESULTS)
-                    self._choices = build_choices(nearby, coords[0], coords[1])
-                else:
-                    # Geocoding failed — full alphabetical list, no distances
-                    self._choices = build_choices(locations_sorted_alphabetically(self._locations))
-
-                return await self.async_step_pick_near_address()
-
+        schema = vol.Schema({vol.Required(CONF_SEARCH_ADDRESS): str})
         return self.async_show_form(
             step_id="address",
-            data_schema=_address_schema(),
+            data_schema=self.add_suggested_values_to_schema(schema, user_input),
             errors=errors,
         )
 
-    async def async_step_pick_near_address(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_pick(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick one of the locations found."""
+        if not self._choices:
+            return self.async_abort(reason="no_locations")
+
         errors: dict[str, str] = {}
-
         if user_input is not None:
-            uuid = user_input.get(CONF_LOCATION_UUID, "")
-            if uuid:
-                self._selected_uuid = uuid
-                self._selected_name = name_from_location_list(self._locations, uuid)
-                return await self.async_step_poll_interval()
-            errors[CONF_LOCATION_UUID] = "invalid_selection"
+            result = await self._create(user_input[CONF_LOCATION_UUID], errors)
+            if result:
+                return result
 
+        options = [
+            SelectOptionDict(value=uuid, label=label)
+            for uuid, label in self._choices.items()
+        ]
+        selector = SelectSelector(
+            SelectSelectorConfig(options=options, mode=SelectSelectorMode.DROPDOWN)
+        )
         return self.async_show_form(
-            step_id="pick_near_address",
-            data_schema=_picker_schema(self._choices),
+            step_id="pick",
+            data_schema=vol.Schema({vol.Required(CONF_LOCATION_UUID): selector}),
             errors=errors,
         )
 
-    # ------------------------------------------------------------------
-    # Step 2c — manual UUID
-    # ------------------------------------------------------------------
-
-    async def async_step_manual_uuid(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_manual_uuid(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Enter a location's UUID."""
         errors: dict[str, str] = {}
-
         if user_input is not None:
-            uuid = user_input.get(CONF_LOCATION_UUID, "").strip()
-            if not uuid:
+            try:
+                uuid = str(UUID(user_input[CONF_LOCATION_UUID].strip()))
+            except ValueError:
                 errors[CONF_LOCATION_UUID] = "invalid_uuid"
             else:
-                data = await fetch_location_detail(uuid)
-                if data is None:
-                    errors[CONF_LOCATION_UUID] = "cannot_connect"
-                else:
-                    self._selected_uuid = uuid
-                    self._selected_name = (
-                        data.get("data", {}).get("attributes", {}).get("name", uuid)
-                    )
-                    return await self.async_step_poll_interval()
+                if result := await self._create(uuid, errors):
+                    return result
 
+        schema = vol.Schema({vol.Required(CONF_LOCATION_UUID): str})
         return self.async_show_form(
             step_id="manual_uuid",
-            data_schema=_uuid_schema(),
+            data_schema=self.add_suggested_values_to_schema(schema, user_input),
             errors=errors,
         )
 
-    # ------------------------------------------------------------------
-    # Step 3 — poll interval (all paths converge here)
-    # ------------------------------------------------------------------
+    async def _find_near(self, latitude: float, longitude: float) -> None:
+        locations = await fetch_locations(async_get_clientsession(self.hass))
+        configured = {
+            entry.data.get(CONF_LOCATION_UUID)
+            for entry in self._async_current_entries(include_ignore=False)
+        }
+        self._choices = nearest_choices(locations, latitude, longitude, configured)
 
-    async def async_step_poll_interval(self, user_input: dict | None = None) -> FlowResult:
-        if user_input is not None:
-            await self.async_set_unique_id(self._selected_uuid)
-            self._abort_if_unique_id_configured()
-
+    async def _create(
+        self, uuid: str, errors: dict[str, str]
+    ) -> ConfigFlowResult | None:
+        """Check the location and create its entry, or fill in errors."""
+        await self.async_set_unique_id(uuid)
+        self._abort_if_unique_id_configured()
+        try:
+            location = await fetch_location(async_get_clientsession(self.hass), uuid)
+        except LocationNotFoundError:
+            errors[CONF_LOCATION_UUID] = "location_not_found"
+        except ReturnAndEarnError:
+            errors["base"] = "cannot_connect"
+        else:
             return self.async_create_entry(
-                title=self._selected_name,
-                data={
-                    CONF_LOCATION_UUID: self._selected_uuid,
-                    CONF_LOCATION_NAME: self._selected_name,
-                    CONF_POLL_INTERVAL: user_input[CONF_POLL_INTERVAL],
-                },
+                title=location.name,
+                data={CONF_LOCATION_UUID: uuid, CONF_LOCATION_NAME: location.name},
+                options={CONF_POLL_INTERVAL: DEFAULT_POLL_INTERVAL},
             )
-
-        return self.async_show_form(
-            step_id="poll_interval",
-            data_schema=_poll_interval_schema(),
-            description_placeholders={"location_name": self._selected_name},
-        )
+        return None
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: config_entries.ConfigEntry) -> ReturnAndEarnOptionsFlow:
-        return ReturnAndEarnOptionsFlow(config_entry)
+    def async_get_options_flow(config_entry: ConfigEntry) -> ReturnAndEarnOptionsFlow:
+        """Return the options flow."""
+        return ReturnAndEarnOptionsFlow()
 
 
-# ---------------------------------------------------------------------------
-# Options flow (reconfigure)
-# ---------------------------------------------------------------------------
+class ReturnAndEarnOptionsFlow(OptionsFlowWithReload):
+    """Change how often a location is checked."""
 
-class ReturnAndEarnOptionsFlow(config_entries.OptionsFlow):
-    """
-    Same three-path structure as the config flow.
-    Pre-populates with current values where relevant.
-    """
-
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
-        self._config_entry = config_entry
-        self._locations: list[dict] = []
-        self._choices: dict[str, str] = {}
-        self._selected_uuid: str = config_entry.data.get(CONF_LOCATION_UUID, "")
-        self._selected_name: str = config_entry.data.get(CONF_LOCATION_NAME, "")
-        self._current_interval: int = config_entry.data.get(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL)
-
-    def _apply_changes(self) -> None:
-        self.hass.config_entries.async_update_entry(
-            self._config_entry,
-            title=self._selected_name,
-            data={
-                CONF_LOCATION_UUID: self._selected_uuid,
-                CONF_LOCATION_NAME: self._selected_name,
-                CONF_POLL_INTERVAL: self._current_interval,
-            },
-        )
-
-    # Step 1 — search method
-    async def async_step_init(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Set the polling interval."""
         if user_input is not None:
-            method = user_input[CONF_SEARCH_METHOD]
-            if method == SEARCH_METHOD_HOME:
-                return await self.async_step_pick_near_home()
-            elif method == SEARCH_METHOD_ADDRESS:
-                return await self.async_step_address()
-            else:
-                return await self.async_step_manual_uuid()
+            return self.async_create_entry(
+                data={CONF_POLL_INTERVAL: int(user_input[CONF_POLL_INTERVAL])}
+            )
 
+        current = self.config_entry.options.get(
+            CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL
+        )
+        selector = NumberSelector(
+            NumberSelectorConfig(
+                min=1,
+                max=1440,
+                step=1,
+                mode=NumberSelectorMode.BOX,
+                unit_of_measurement="min",
+            )
+        )
         return self.async_show_form(
             step_id="init",
-            data_schema=_search_method_schema(),
-        )
-
-    # Step 2a — near home
-    async def async_step_pick_near_home(self, user_input: dict | None = None) -> FlowResult:
-        errors: dict[str, str] = {}
-
-        if not self._choices:
-            try:
-                self._locations = await fetch_all_locations()
-            except Exception:
-                return self.async_show_form(
-                    step_id="pick_near_home",
-                    data_schema=vol.Schema({}),
-                    errors={"base": "cannot_connect"},
-                )
-
-            coords = _get_home_coords(self.hass)
-            if coords:
-                nearby = locations_sorted_by_distance(self._locations, coords[0], coords[1], NEARBY_RESULTS)
-                self._choices = build_choices(nearby, coords[0], coords[1])
-            else:
-                self._choices = build_choices(locations_sorted_alphabetically(self._locations))
-
-            # Ensure current location is always present
-            self._choices = ensure_uuid_in_choices(self._choices, self._selected_uuid, self._locations)
-
-        if user_input is not None:
-            uuid = user_input.get(CONF_LOCATION_UUID, "")
-            if uuid:
-                self._selected_uuid = uuid
-                self._selected_name = name_from_location_list(self._locations, uuid)
-                return await self.async_step_poll_interval()
-            errors[CONF_LOCATION_UUID] = "invalid_selection"
-
-        return self.async_show_form(
-            step_id="pick_near_home",
-            data_schema=_picker_schema(self._choices, default=self._selected_uuid),
-            errors=errors,
-        )
-
-    # Step 2b — near address
-    async def async_step_address(self, user_input: dict | None = None) -> FlowResult:
-        errors: dict[str, str] = {}
-
-        if user_input is not None:
-            address = user_input.get(CONF_SEARCH_ADDRESS, "").strip()
-            if not address:
-                errors[CONF_SEARCH_ADDRESS] = "empty_address"
-            else:
-                if not self._locations:
-                    try:
-                        self._locations = await fetch_all_locations()
-                    except Exception:
-                        return self.async_show_form(
-                            step_id="address",
-                            data_schema=_address_schema(address),
-                            errors={"base": "cannot_connect"},
-                        )
-
-                coords = await geocode_address(address)
-                if coords:
-                    nearby = locations_sorted_by_distance(self._locations, coords[0], coords[1], NEARBY_RESULTS)
-                    self._choices = build_choices(nearby, coords[0], coords[1])
-                else:
-                    self._choices = build_choices(locations_sorted_alphabetically(self._locations))
-
-                self._choices = ensure_uuid_in_choices(self._choices, self._selected_uuid, self._locations)
-                return await self.async_step_pick_near_address()
-
-        return self.async_show_form(
-            step_id="address",
-            data_schema=_address_schema(),
-            errors=errors,
-        )
-
-    async def async_step_pick_near_address(self, user_input: dict | None = None) -> FlowResult:
-        errors: dict[str, str] = {}
-
-        if user_input is not None:
-            uuid = user_input.get(CONF_LOCATION_UUID, "")
-            if uuid:
-                self._selected_uuid = uuid
-                self._selected_name = name_from_location_list(self._locations, uuid)
-                return await self.async_step_poll_interval()
-            errors[CONF_LOCATION_UUID] = "invalid_selection"
-
-        return self.async_show_form(
-            step_id="pick_near_address",
-            data_schema=_picker_schema(self._choices),
-            errors=errors,
-        )
-
-    # Step 2c — manual UUID
-    async def async_step_manual_uuid(self, user_input: dict | None = None) -> FlowResult:
-        errors: dict[str, str] = {}
-
-        if user_input is not None:
-            uuid = user_input.get(CONF_LOCATION_UUID, "").strip()
-            if not uuid:
-                errors[CONF_LOCATION_UUID] = "invalid_uuid"
-            else:
-                data = await fetch_location_detail(uuid)
-                if data is None:
-                    errors[CONF_LOCATION_UUID] = "cannot_connect"
-                else:
-                    self._selected_uuid = uuid
-                    self._selected_name = (
-                        data.get("data", {}).get("attributes", {}).get("name", uuid)
-                    )
-                    return await self.async_step_poll_interval()
-
-        return self.async_show_form(
-            step_id="manual_uuid",
-            data_schema=_uuid_schema(default=self._selected_uuid),
-            errors=errors,
-        )
-
-    # Step 3 — poll interval
-    async def async_step_poll_interval(self, user_input: dict | None = None) -> FlowResult:
-        if user_input is not None:
-            self._current_interval = user_input[CONF_POLL_INTERVAL]
-            self._apply_changes()
-            return self.async_create_entry(title=self._selected_name, data={})
-
-        return self.async_show_form(
-            step_id="poll_interval",
-            data_schema=_poll_interval_schema(default=self._current_interval),
-            description_placeholders={"location_name": self._selected_name},
+            data_schema=vol.Schema(
+                {vol.Required(CONF_POLL_INTERVAL, default=current): selector}
+            ),
         )

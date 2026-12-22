@@ -1,7 +1,14 @@
+"""Constants for Return and Earn AU."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
 DOMAIN = "return_and_earn"
 
-API_LOCATIONS_URL = "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/AU-NSW?includeExternal=true"
-API_DETAIL_URL = "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations/details/{uuid}"
+API_BASE = "https://api.au.prod.tomra.cloud/mytomra/v1.0/locations"
+API_LOCATIONS_URL = f"{API_BASE}/AU?includeExternal=true"
+API_DETAIL_URL = f"{API_BASE}/details/{{uuid}}"
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 
 API_HEADERS = {
@@ -20,23 +27,21 @@ NOMINATIM_HEADERS = {
 CONF_LOCATION_UUID = "location_uuid"
 CONF_LOCATION_NAME = "location_name"
 CONF_POLL_INTERVAL = "poll_interval"
-CONF_SEARCH_METHOD = "search_method"
 CONF_SEARCH_ADDRESS = "search_address"
 
-SEARCH_METHOD_HOME = "near_home"
-SEARCH_METHOD_ADDRESS = "near_address"
-SEARCH_METHOD_UUID = "manual_uuid"
+# Minutes between checks while a location is open.
+DEFAULT_POLL_INTERVAL = 5
+# The default before 1.1.0. Entries still on it move to the new default.
+LEGACY_DEFAULT_POLL_INTERVAL = 15
 
-DEFAULT_POLL_INTERVAL = 15
+# Checks slow down while a location is closed, but resume shortly before opening
+# because machines often come online a few minutes early.
+CLOSED_POLL_INTERVAL = timedelta(hours=1)
+ACTIVE_MARGIN = timedelta(minutes=15)
+
 NEARBY_RESULTS = 20
 
-STATUS_OPEN = "OPEN"
-STATUS_SEMI_FULL = "SEMI_FULL"
-STATUS_FULL = "FULL"
-STATUS_CLOSED = "CLOSED"
-
-OVERALL_OPEN = "Open"
-OVERALL_ALMOST_FULL = "Almost Full"
-OVERALL_FULL = "Full"
-OVERALL_CLOSED = "Closed"
-OVERALL_UNKNOWN = "Unknown"
+# Location categories that report a live status.
+CATEGORY_RVM = "RVM"
+CATEGORY_DEPOT = "DEPOT"
+SUPPORTED_CATEGORIES = (CATEGORY_RVM, CATEGORY_DEPOT)
